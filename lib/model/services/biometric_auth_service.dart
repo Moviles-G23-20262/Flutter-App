@@ -4,7 +4,7 @@ import '../repositories/biometric_authenticator.dart';
 
 /// Fingerprint / face unlock through local_auth (the native BiometricPrompt on Android).
 class BiometricAuthService implements BiometricAuthenticator {
-  static const String reason = 'Autentícate para ingresar a Viva Voce';
+  static const String reason = "Confirm it's you to open Campus Swap";
 
   final LocalAuthentication _auth;
 

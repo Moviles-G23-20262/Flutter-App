@@ -19,6 +19,7 @@ import '../../dto/marketplace_models.dart';
 import '../../data_sources/local/response_cache.dart';
 import '../../services/background_json.dart';
 import '../../services/session_owner.dart';
+import '../../rules/user_messages.dart';
 
 /// Runs [request], turning transport and HTTP failures into a
 /// [DataException] the UI can show.
@@ -35,24 +36,8 @@ Future<T> guardRequest<T>(
     if (e.statusCode == 408 || e.statusCode == 429 || e.statusCode >= 500) {
       throw const NoConnectionException.serviceUnavailable();
     }
-    switch (e.statusCode) {
-      case 400:
-      case 403:
-      case 404:
-      case 409:
-      case 413:
-        throw DataException(e.message);
-
-      case 401:
-        throw const DataException(
-          'Your session expired. Please log in again.',
-        );
-
-      default:
-        throw const DataException(
-          'Something went wrong on our side. Please try again later.',
-        );
-    }
+    // Never the server's own text: see UserMessages.
+    throw DataException(UserMessages.forApiError(e.statusCode, e.message));
   }
 }
 

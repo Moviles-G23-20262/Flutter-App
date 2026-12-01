@@ -310,7 +310,7 @@ void main() {
       await store.enqueueMessage(ownerId: 'ana', chatRoomId: 'r1', content: 'refused');
       await store.enqueueMessage(ownerId: 'ana', chatRoomId: 'r1', content: 'after it');
       await store.enqueueMessage(ownerId: 'ana', chatRoomId: 'r2', content: 'other chat');
-      sender.failures.add(const ApiException(403, 'You are not part of this chat'));
+      sender.failures.add(const ApiException(403, 'You are not part of this conversation'));
 
       sync.start('ana');
       await sync.flush();
@@ -319,7 +319,7 @@ void main() {
       final left = await store.messages('ana');
       expect(left.map((m) => m.content), ['refused', 'after it']);
       expect(left.first.status, PendingStatus.refused);
-      expect(left.first.lastError, 'You are not part of this chat');
+      expect(left.first.lastError, "You're not part of this conversation.");
       expect(left.last.status, PendingStatus.waiting);
       expect(sync.retryScheduled, isFalse, reason: 'a refusal is final; retrying cannot fix it');
     });

@@ -680,7 +680,7 @@ void main() {
       await expectLater(repository.getMaterials(), throwsA(isA<DataException>().having((e) => e.message, 'message', contains('internet connection'))));
 
       remote.error = const ApiException(403, 'Only the seller can change this listing');
-      await expectLater(repository.getMaterials(), throwsA(isA<DataException>().having((e) => e.message, 'message', 'Only the seller can change this listing')));
+      await expectLater(repository.getMaterials(), throwsA(isA<DataException>().having((e) => e.message, 'message', 'Only the seller can change this listing.')));
 
       remote.error = const ApiException(500, 'stack trace with secrets');
       await expectLater(repository.getMaterials(), throwsA(isA<DataException>().having((e) => e.message, 'message', isNot(contains('secrets')))));

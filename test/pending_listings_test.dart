@@ -14,6 +14,8 @@ import 'package:flutter_front_end/model/repositories/impl/marketplace_repositori
 import 'package:flutter_front_end/model/entities/new_listing_data.dart';
 import 'package:flutter_front_end/model/entities/pending_items.dart';
 import 'package:flutter_front_end/model/exceptions/data_exceptions.dart';
+import 'package:flutter_front_end/model/rules/api_validation_messages.dart';
+import 'package:flutter_front_end/model/rules/user_messages.dart';
 import 'package:flutter_front_end/model/repositories/connectivity_repository.dart';
 import 'package:flutter_front_end/model/repositories/impl/pending_listing_repository_impl.dart';
 import 'package:flutter_front_end/model/repositories/price_stats_repository.dart';
@@ -313,7 +315,8 @@ void main() {
 
       final listing = (await store.listings('ana')).single;
       expect(listing.status, PendingStatus.refused);
-      expect(listing.lastError, 'price must be a positive number');
+      // The server's validator text is never shown; the student gets the friendly version.
+      expect(listing.lastError, ApiValidationMessages.generic);
       expect(listing.uploadedUrls, ['https://cdn.test/a.jpg']);
       expect(File(a).existsSync(), isTrue);
     });
@@ -384,7 +387,7 @@ void main() {
 
       final waiting = (await store.listings('ana')).single;
       expect(waiting.status, PendingStatus.waiting);
-      expect(waiting.lastError, 'offline', reason: 'the reason of the failed attempt is kept, not swallowed');
+      expect(waiting.lastError, UserMessages.waitingForConnection, reason: 'the reason of the failed attempt is kept, not swallowed');
       expect(sender.listings, isEmpty);
 
       network.changes.add(true); // connectivity_plus reports the connection back
@@ -415,7 +418,7 @@ void main() {
 
       final row = (await store.listings('ana')).single;
       expect(row.status, PendingStatus.refused);
-      expect(row.lastError, 'title must be shorter than 60 characters');
+      expect(row.lastError, ApiValidationMessages.generic);
 
       await PendingListingRepositoryImpl(store, sync: sync).retry(queued.id);
 
@@ -473,7 +476,7 @@ void main() {
 
       final row = (await store.listings('ana')).single;
       expect(row.status, PendingStatus.waiting);
-      expect(row.lastError, contains('bad state'));
+      expect(row.lastError, UserMessages.retryingSoon);
     });
   });
 

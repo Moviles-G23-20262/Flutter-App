@@ -526,7 +526,7 @@ void main() {
     });
 
     test('a refused completion holds the rating back, with the reason kept', () async {
-      sender.refuse[PendingActionKind.completeExchange] = const ApiException(400, 'This exchange was cancelled.');
+      sender.refuse[PendingActionKind.completeExchange] = const ApiException(409, 'This exchange is already cancelled');
       await pending.queueCompletion(ownerId: 'ana', exchangeId: 'ex-1');
       await pending.queueRating(ownerId: 'ana', rating: rating);
 
@@ -536,7 +536,7 @@ void main() {
       expect(sender.sent, isEmpty);
       final left = await outbox.actions('ana');
       expect(left.first.status, PendingStatus.refused);
-      expect(left.first.lastError, 'This exchange was cancelled.');
+      expect(left.first.lastError, 'This exchange was already cancelled.');
       expect(left.last.status, PendingStatus.waiting);
     });
 
