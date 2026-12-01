@@ -9,6 +9,7 @@ import '../data_sources/local/outbox_store.dart';
 import '../entities/pending_items.dart';
 import '../repositories/connectivity_repository.dart';
 import '../repositories/mobile_data_preference_repository.dart';
+import '../rules/user_messages.dart';
 
 /// Sends one queued item to the server. Throws [NetworkException] / [ApiException] like the
 /// remote data sources, so the sync service can tell "try later" from "refused".
@@ -391,27 +392,28 @@ class OutboxSyncService {
       return SyncOutcome.deferred;
     } on NetworkException catch (e) {
       _log('${kind.name} $id: no answer, kept for a retry (${e.message})');
-      await store.markRetry(kind, id, e.message);
+      await store.markRetry(kind, id, UserMessages.waitingForConnection);
       return SyncOutcome.retryLater;
     } on ApiException catch (e) {
       if (_isTemporary(e.statusCode)) {
         _log('${kind.name} $id: HTTP ${e.statusCode}, kept for a retry (${e.message})');
-        await store.markRetry(kind, id, e.message);
+        await store.markRetry(kind, id, UserMessages.waitingForServer);
         return SyncOutcome.retryLater;
       }
       _log('${kind.name} $id: refused with HTTP ${e.statusCode} (${e.message})');
-      await store.markRefused(kind, id, e.message);
+      // The reason is shown next to the item: the friendly text, never the server's.
+      await store.markRefused(kind, id, UserMessages.forApiError(e.statusCode, e.message));
       return SyncOutcome.refused;
     } on FileSystemException {
       // A queued photo was deleted from the phone; sending again cannot fix that.
       _log('${kind.name} $id: a queued photo is missing from the phone');
-      await store.markRefused(kind, id, 'A photo of this listing is no longer on the phone.');
+      await store.markRefused(kind, id, UserMessages.photoMissing);
       return SyncOutcome.refused;
     } catch (e) {
       // Anything else (a bad response body, a plugin error…) must not abort the whole flush
       // silently with the row stuck: keep the reason on the row and try again later.
       _log('${kind.name} $id: unexpected error, kept for a retry ($e)');
-      await store.markRetry(kind, id, 'Unexpected error: $e');
+      await store.markRetry(kind, id, UserMessages.retryingSoon);
       return SyncOutcome.retryLater;
     }
   }

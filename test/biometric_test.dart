@@ -286,7 +286,7 @@ void main() {
     test('authenticate shows the prompt with the reason, biometrics only', () async {
       expect(await service.authenticate(), isTrue);
 
-      expect(plugin.lastReason, 'Autentícate para ingresar a Viva Voce');
+      expect(plugin.lastReason, "Confirm it's you to open Campus Swap");
       expect(plugin.lastBiometricOnly, isTrue);
     });
 

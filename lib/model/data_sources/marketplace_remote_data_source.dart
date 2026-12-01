@@ -326,8 +326,9 @@ class MarketplaceRemoteDataSourceImpl
     String userId,
   ) async {
     return parseList(
+      // The ratings [userId] received, newest first (the back-end has no /ratings/user/:id).
       await apiClient.get(
-        '/ratings/user/$userId',
+        '/ratings?userId=${Uri.encodeQueryComponent(userId)}',
       ),
       ratingFromJson,
     );

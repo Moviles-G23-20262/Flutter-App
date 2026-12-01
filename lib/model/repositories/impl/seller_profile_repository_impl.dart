@@ -12,6 +12,7 @@ import '../../entities/user_summary.dart';
 import '../../exceptions/data_exceptions.dart';
 import '../seller_profile_repository.dart';
 import '../seller_reputation_repository.dart';
+import '../../rules/user_messages.dart';
 
 /// Coordinates all 4 Sprint 4 strategies for the Seller Profile screen:
 ///
@@ -124,7 +125,7 @@ class SellerProfileRepositoryImpl implements SellerProfileRepository {
         final fallback = await _tryReadStoredProfile(seller, reputationFuture);
         if (fallback != null) return fallback;
       }
-      throw DataException(e.message);
+      throw DataException(UserMessages.forApiError(e.statusCode, e.message));
     }
   }
 
